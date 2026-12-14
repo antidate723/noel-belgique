@@ -97,11 +97,17 @@ export default function MapTour() {
     if (!w || !g || !c) return
     w.style.setProperty('--s', c.s)
     g.setAttribute('transform', `translate(${c.ax - c.x * c.s} ${c.ay - c.y * c.s}) scale(${c.s})`)
+    const W = w.clientWidth
     for (const key in pinRefs.current) {
       const el = pinRefs.current[key]
       if (!el) continue
-      const x = c.ax + (+el.dataset.x - c.x) * c.s
+      let x = c.ax + (+el.dataset.x - c.x) * c.s
       const y = c.ay + (+el.dataset.y - c.y) * c.s
+      // noms de pays : on les garde dans l'écran (petits téléphones)
+      if (el.dataset.region && x > -200 && x < W + 200) {
+        const half = (el.firstChild ? el.firstChild.offsetWidth : 80) / 2
+        x = Math.min(W - half - 8, Math.max(half + 8, x))
+      }
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
     }
   }
@@ -288,7 +294,7 @@ export default function MapTour() {
             {LABELS.map((l) => {
               const [x, y] = proj(l.lon, l.lat)
               return (
-                <span key={l.t} className="map-pin map-region" ref={(el) => (pinRefs.current['l' + l.t] = el)} data-x={x} data-y={y} aria-hidden="true">
+                <span key={l.t} className="map-pin map-region" ref={(el) => (pinRefs.current['l' + l.t] = el)} data-x={x} data-y={y} data-region="1" aria-hidden="true">
                   <span className="map-pin-in">{l.t}</span>
                 </span>
               )

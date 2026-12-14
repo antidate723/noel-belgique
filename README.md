@@ -15,7 +15,7 @@
 
 ## Unde pui pozele
 În `public/poze/<oraș>/` (ex: `public/poze/bruxelles/1.jpg`), apoi le treci în `content.js` la `photos`.
-Poza mare de sus, de lângă titlul orașului, este `principala.jpg` (câmpul `heroPhoto`).
+Poza de fundal a fiecărui oraș (pe tot ecranul, în locul desenului) este `fundal.jpg` (câmpul `background`). Dacă lipsește, rămâne desenul.
 Detalii în `public/poze/CITESTE.txt`. Dacă o poză lipsește, pe site apare un dreptunghi cu numele fișierului care lipsește.
 - Poți adăuga / șterge elemente din liste (`timeline`, `traditions`, `food`, `markets`).
 - Cardurile și animațiile se adaptează automat la numărul de elemente.

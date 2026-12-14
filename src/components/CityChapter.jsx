@@ -3,10 +3,10 @@
 // En dessous : tout le texte (intro, sections, citation, « Le saviez-vous ? »)
 // avec les photos façon polaroïd qui restent à côté du texte.
 // Tous les textes viennent de content.js → mapSection.cities
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import CityScene from './CityScene.jsx'
-import PhotoSlider, { Photo } from './PhotoSlider.jsx'
+import PhotoSlider from './PhotoSlider.jsx'
 import { mapSection } from '../content.js'
 
 const ez = [0.22, 1, 0.36, 1]
@@ -14,6 +14,41 @@ const ez = [0.22, 1, 0.36, 1]
 const paras = (t) => (Array.isArray(t) ? t : t ? String(t).split(/\n\s*\n/) : [])
 // petites rotations « posées à la main »
 const TILT = [-2.5, 1.8, -1.2, 2.6, -2, 1.2]
+
+const base = import.meta.env.BASE_URL || '/'
+const url = (src) => (/^(https?:)?\/\//.test(src) ? src : base + src.replace(/^\/+/, ''))
+
+// Photo plein écran derrière le titre : apparaît en fondu une fois chargée,
+// zoom très lent (effet « film »), bouge un peu au scroll et à la souris,
+// avec une guirlande lumineuse qui pend en haut.
+function Background({ src }) {
+  const [state, setState] = useState('loading')
+  useEffect(() => {
+    const img = new Image()
+    img.onload = () => setState('ok')
+    img.onerror = () => setState('missing')
+    img.src = url(src)
+  }, [src])
+  if (state !== 'ok') return null
+  const bulbs = Array.from({ length: 26 }, (_, i) => {
+    const t = (i + 0.5) / 26
+    return { x: t * 1600, y: 18 + Math.sin(t * Math.PI) * 70 + Math.sin(t * Math.PI * 6) * 6, d: (i * 0.37) % 2.4 }
+  })
+  return (
+    <motion.div className="ch-bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>
+      <div className="ch-bg-move">
+        <img src={url(src)} alt="" draggable="false" />
+      </div>
+      <div className="ch-bg-grade" />
+      <svg className="ch-bg-lights" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path d="M0,18 Q800,158 1600,18" className="cs-wire" />
+        {bulbs.map((b, i) => (
+          <circle key={i} cx={b.x} cy={b.y} r="5" className={i % 3 === 0 ? 'cs-bulb red' : 'cs-bulb'} style={{ animationDelay: `${b.d}s` }} />
+        ))}
+      </svg>
+    </motion.div>
+  )
+}
 
 export default function CityChapter({ city, index, n, next, mobile, onClose, onNext }) {
   const L = mapSection.labels || {}
@@ -29,7 +64,6 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
   const heroY = useTransform(scrollY, [0, 600], [0, -140])
   const heroO = useTransform(scrollY, [0, 450], [1, 0])
   const cueO = useTransform(scrollY, [0, 120], [1, 0])
-  const photoY = useTransform(scrollY, [0, 700], [0, -260])
 
   useEffect(() => {
     const s = sceneRef.current
@@ -68,6 +102,8 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
       {/* ---------- HERO ---------- */}
       <header className="ch-hero">
         <CityScene ref={sceneRef} kind={city.scene} index={index} mobile={mobile} visible />
+        {/* photo de fond (content.js → background). Si elle manque, on garde le dessin. */}
+        {city.background && <Background src={city.background} />}
         <div className="ch-hero-shade" />
         <motion.div className="ch-hero-in" style={{ y: heroY, opacity: heroO }}>
           <motion.div className="ch-count" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5, duration: 0.6, ease: ez }}>
@@ -108,26 +144,6 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
             </motion.p>
           )}
         </motion.div>
-        {/* la grande photo de la ville (content.js → heroPhoto) */}
-        {city.heroPhoto && city.heroPhoto.src && (
-          <motion.div className="ch-hero-photo" style={{ y: photoY }}>
-            <div className="ch-hero-photo-mouse">
-              <motion.figure
-                initial={{ opacity: 0, y: 120, rotate: 14, scale: 0.7 }}
-                animate={{ opacity: 1, y: 0, rotate: 4, scale: 1 }}
-                transition={{ delay: 1.1, type: 'spring', stiffness: 80, damping: 13 }}
-                whileHover={{ rotate: 0, scale: 1.04 }}
-              >
-                <i className="tape" aria-hidden="true" />
-                <div className="ch-hero-photo-img">
-                  <Photo photo={city.heroPhoto} />
-                </div>
-                {city.heroPhoto.caption && <figcaption className="hand">{city.heroPhoto.caption}</figcaption>}
-              </motion.figure>
-            </div>
-          </motion.div>
-        )}
-
         <motion.div className="ch-cue" style={{ opacity: cueO }}>
           <span>{L.scroll || 'Défiler'}</span>
           <i />
