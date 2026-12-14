@@ -1,0 +1,17 @@
+POZELE ORAȘELOR
+
+Puneți pozele în folderul fiecărui oraș:
+  bruxelles/1.jpg, bruxelles/2.jpg, bruxelles/3.jpg ...
+  gand/1.jpg ...
+  bruges/1.jpg ...
+  liege/1.jpg ...
+
+Apoi în src/content.js, la orașul respectiv, în "photos":
+  { src: 'poze/bruxelles/1.jpg', caption: 'Textul de sub poză' },
+
+- Puteți pune câte poze vreți (adăugați rânduri în "photos").
+- Merg .jpg, .jpeg, .png, .webp. Numele trebuie scris exact la fel
+  (litere mari/mici contează!), fără spații și fără diacritice.
+- Ideal: poze orizontale, maxim ~1600 px lățime, ca să se încarce repede.
+- Dacă o poză lipsește, pe site apare un dreptunghi care vă spune
+  exact ce fișier lipsește.
