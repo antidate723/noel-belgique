@@ -15,10 +15,19 @@
 
 ## Unde pui pozele
 În `public/poze/<oraș>/` (ex: `public/poze/bruxelles/1.jpg`), apoi le treci în `content.js` la `photos`.
+Poza mare de sus, de lângă titlul orașului, este `principala.jpg` (câmpul `heroPhoto`).
 Detalii în `public/poze/CITESTE.txt`. Dacă o poză lipsește, pe site apare un dreptunghi cu numele fișierului care lipsește.
 - Poți adăuga / șterge elemente din liste (`timeline`, `traditions`, `food`, `markets`).
 - Cardurile și animațiile se adaptează automat la numărul de elemente.
 - La final, în `footer.credits`, pune numele echipei și al clasei.
+
+## Modul debug (FR → RO)
+Când rulați `npm run dev`, în bara de sus apare butonul **DEBUG FR ⇄ RO**.
+Îl apăsați și tot site-ul se traduce automat în română, ca să verificați ce spune fiecare text.
+- Textele traduse sunt subliniate punctat; țineți mouse-ul pe ele ca să vedeți originalul în franceză.
+- Traducerea e automată (Google Translate), deci uneori aproximativă. E doar pentru verificare.
+- NU schimbă nimic în `content.js`. Rămâne pornit și după ce dați refresh, până îl opriți.
+- În versiunea finală (`npm run build`) butonul dispare singur. Dacă vreți totuși să-l vedeți acolo, adăugați `?debug` la adresă.
 
 ## Pentru predare / publicare
 ```
@@ -37,6 +46,8 @@ Rezultatul este în folderul `dist/` (poți urca acel folder pe Netlify, Vercel 
 - `Traditions.jsx` – carduri care se întorc la click
 - `MapTour.jsx` – **harta interactivă**: intră în pagină înclinată 3D, se mișcă după mouse; click pe un oraș → camera plonjează, se deschide un portal și intri în capitolul orașului. „Ville suivante” zboară direct în orașul următor. Esc sau „Fermer” te scot înapoi pe hartă.
 - `CityChapter.jsx` – **capitolul unui oraș**: scena desenată sus, apoi intro, secțiuni (câte vreți), citat, bilețele „Le saviez-vous ?” și pozele polaroid care stau lângă text.
+- `Navbar.jsx` – bara de sus (linkuri spre secțiuni + butonul debug FR → RO)
+- `debug/translate.js` – traducerea automată din modul debug
 - `PhotoSlider.jsx` – sliderul de poze din fiecare oraș (merge singur, săgeți, swipe pe telefon)
 - `CityScene.jsx` – desenele orașelor (cer cu stele, case, monument, chalete de târg, ghirlande), pe straturi care se mișcă diferit (parallax, inclusiv după mouse)
 - `Food.jsx` – listă cu linii fine

@@ -10,7 +10,7 @@ export default function Timeline() {
   const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 24 })
 
   return (
-    <section className="section timeline" ref={ref}>
+    <section id="calendrier" className="section timeline" ref={ref}>
       <Reveal>
         <h2>{timelineSection.title}</h2>
         <p className="sub">{timelineSection.subtitle}</p>

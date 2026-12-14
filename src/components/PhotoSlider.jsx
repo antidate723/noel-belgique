@@ -15,11 +15,11 @@ const variants = {
   exit: (dir) => ({ x: dir > 0 ? '-35%' : '35%', scale: 0.92, opacity: 0, transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } }),
 }
 
-function Photo({ photo }) {
+export function Photo({ photo }) {
   const [broken, setBroken] = useState(false)
   if (broken)
     return (
-      <div className="ps-missing">
+      <div className="ps-missing" data-no-translate>
         <span>Poza lipsește</span>
         <code>public/{photo.src.replace(/^\/+/, '')}</code>
       </div>

@@ -36,7 +36,7 @@ function FlipCard({ item, i }) {
 
 export default function Traditions() {
   return (
-    <section className="section traditions">
+    <section id="traditions" className="section traditions">
       <Reveal>
         <h2>{traditionsSection.title}</h2>
         <p className="sub">{traditionsSection.subtitle}</p>

@@ -9,7 +9,7 @@ export default function Markets() {
   const m = markets[active]
 
   return (
-    <section className="section markets">
+    <section id="marches" className="section markets">
       <Reveal>
         <h2>{marketsSection.title}</h2>
         <p className="sub">{marketsSection.subtitle}</p>

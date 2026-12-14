@@ -26,7 +26,7 @@ const OUTLINE = [
 ]
 const outlinePath = 'M' + OUTLINE.map(([lo, la]) => proj(lo, la).map((n) => n.toFixed(1)).join(',')).join(' L') + ' Z'
 
-const WORLD_W = 300
+const WORLD_W = 300 // taille de la carte en « unités carte »
 const WORLD_H = 250
 const CENTER = proj(4.45, 50.5)
 
@@ -55,7 +55,9 @@ export default function MapTour() {
   const n = cities.length
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
-  const worldRef = useRef(null)
+  const worldRef = useRef(null) // conteneur (porte la variable --s)
+  const camRef = useRef(null) // <g> SVG qui reçoit le zoom : redessiné net à chaque image
+  const pinRefs = useRef({}) // étiquettes HTML placées à la main (jamais agrandies → texte net)
   const portalRef = useRef(null)
   const ringRef = useRef(null)
   const cam = useRef(null)
@@ -86,12 +88,22 @@ export default function MapTour() {
     const o = overview()
     return { x: pts[i][0], y: pts[i][1], s: o.s * 45, ax: W / 2, ay: H / 2 }
   }
+  // Le zoom est appliqué à l'intérieur du SVG (et pas en CSS sur un bloc HTML) :
+  // le navigateur redessine la carte en vectoriel à chaque image, donc pas de pixels.
   const render = () => {
     const w = worldRef.current
+    const g = camRef.current
     const c = cam.current
-    if (!w || !c) return
+    if (!w || !g || !c) return
     w.style.setProperty('--s', c.s)
-    w.style.transform = `translate3d(${c.ax - c.x * c.s}px, ${c.ay - c.y * c.s}px, 0) scale(${c.s})`
+    g.setAttribute('transform', `translate(${c.ax - c.x * c.s} ${c.ay - c.y * c.s}) scale(${c.s})`)
+    for (const key in pinRefs.current) {
+      const el = pinRefs.current[key]
+      if (!el) continue
+      const x = c.ax + (+el.dataset.x - c.x) * c.s
+      const y = c.ay + (+el.dataset.y - c.y) * c.s
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+    }
   }
   // vol de la caméra (zoom interpolé en log, avec un « saut » optionnel au milieu)
   const fly = (to, duration, hop = 0) => {
@@ -253,8 +265,9 @@ export default function MapTour() {
         <div className="map-grid" aria-hidden="true" />
 
         <motion.div className="map-tilt" style={{ rotateX, rotateY: ry, scale: enterScale }}>
-          <div className="map-world" ref={worldRef} style={{ width: WORLD_W, height: WORLD_H }}>
-            <svg width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} style={{ overflow: 'visible' }} aria-hidden="true">
+          <div className="map-world" ref={worldRef}>
+            <svg className="map-svg" width="100%" height="100%" aria-hidden="true">
+              <g ref={camRef}>
               <defs>
                 <clipPath id="be-clip">
                   <path d={outlinePath} />
@@ -268,12 +281,14 @@ export default function MapTour() {
                   <circle key={i} cx={dx} cy={dy} r="0.45" className="map-village" />
                 ))}
               </g>
+              {n > 1 && <path d={routePath} className="map-route glow" pathLength="1" />}
               {n > 1 && <path d={routePath} className="map-route" pathLength="1" />}
+              </g>
             </svg>
             {LABELS.map((l) => {
               const [x, y] = proj(l.lon, l.lat)
               return (
-                <span key={l.t} className="map-pin map-region" style={{ left: x, top: y }} aria-hidden="true">
+                <span key={l.t} className="map-pin map-region" ref={(el) => (pinRefs.current['l' + l.t] = el)} data-x={x} data-y={y} aria-hidden="true">
                   <span className="map-pin-in">{l.t}</span>
                 </span>
               )
@@ -282,7 +297,10 @@ export default function MapTour() {
               <span
                 key={c.city}
                 className={'map-pin city' + (i === hover ? ' on' : '')}
-                style={{ left: pts[i][0], top: pts[i][1], '--d': `${0.6 + i * 0.15}s` }}
+                ref={(el) => (pinRefs.current['c' + i] = el)}
+                data-x={pts[i][0]}
+                data-y={pts[i][1]}
+                style={{ '--d': `${0.6 + i * 0.15}s` }}
               >
                 <span className="map-pin-in">
                   <button

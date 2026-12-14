@@ -44,8 +44,19 @@ function Stars({ seed }) {
       {stars.map((st, i) => (
         <circle key={i} cx={st.x} cy={st.y} r={st.s} className="cs-star" style={{ animationDelay: `${st.d}s` }} />
       ))}
-      <circle cx="1420" cy="140" r="46" className="cs-moon" />
-      <circle cx="1440" cy="128" r="46" className="cs-moon-cut" />
+      {/* lune en croissant : un disque dont on « découpe » un second disque (masque) */}
+      <defs>
+        <radialGradient id={`moon-glow-${seed}`}>
+          <stop offset="0.35" stopColor="#f3e7c9" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#f3e7c9" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`moon-${seed}`} maskUnits="userSpaceOnUse" x="1300" y="20" width="240" height="240">
+          <rect x="1300" y="20" width="240" height="240" fill="#fff" />
+          <circle cx="1446" cy="126" r="42" fill="#000" />
+        </mask>
+      </defs>
+      <circle cx="1420" cy="140" r="120" fill={`url(#moon-glow-${seed})`} />
+      <circle cx="1420" cy="140" r="46" className="cs-moon" mask={`url(#moon-${seed})`} />
     </g>
   )
 }

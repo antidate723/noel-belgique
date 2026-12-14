@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import CityScene from './CityScene.jsx'
-import PhotoSlider from './PhotoSlider.jsx'
+import PhotoSlider, { Photo } from './PhotoSlider.jsx'
 import { mapSection } from '../content.js'
 
 const ez = [0.22, 1, 0.36, 1]
@@ -29,6 +29,7 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
   const heroY = useTransform(scrollY, [0, 600], [0, -140])
   const heroO = useTransform(scrollY, [0, 450], [1, 0])
   const cueO = useTransform(scrollY, [0, 120], [1, 0])
+  const photoY = useTransform(scrollY, [0, 700], [0, -260])
 
   useEffect(() => {
     const s = sceneRef.current
@@ -107,6 +108,26 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
             </motion.p>
           )}
         </motion.div>
+        {/* la grande photo de la ville (content.js → heroPhoto) */}
+        {city.heroPhoto && city.heroPhoto.src && (
+          <motion.div className="ch-hero-photo" style={{ y: photoY }}>
+            <div className="ch-hero-photo-mouse">
+              <motion.figure
+                initial={{ opacity: 0, y: 120, rotate: 14, scale: 0.7 }}
+                animate={{ opacity: 1, y: 0, rotate: 4, scale: 1 }}
+                transition={{ delay: 1.1, type: 'spring', stiffness: 80, damping: 13 }}
+                whileHover={{ rotate: 0, scale: 1.04 }}
+              >
+                <i className="tape" aria-hidden="true" />
+                <div className="ch-hero-photo-img">
+                  <Photo photo={city.heroPhoto} />
+                </div>
+                {city.heroPhoto.caption && <figcaption className="hand">{city.heroPhoto.caption}</figcaption>}
+              </motion.figure>
+            </div>
+          </motion.div>
+        )}
+
         <motion.div className="ch-cue" style={{ opacity: cueO }}>
           <span>{L.scroll || 'Défiler'}</span>
           <i />

@@ -1,5 +1,6 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
 import Snow from './components/Snow.jsx'
+import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import Marquee from './components/Marquee.jsx'
 import Intro from './components/Intro.jsx'
@@ -20,6 +21,7 @@ export default function App() {
     <>
       <motion.div className="progress" style={{ scaleX: progress }} />
       <Snow />
+      <Navbar />
       <Hero />
       <Marquee />
       <main>

@@ -5,6 +5,18 @@
 //  Poți adăuga / șterge elemente din liste (timeline, traditions etc.)
 // ============================================================
 
+// Bara de sus (navbar)
+export const nav = {
+  brand: 'Noël en Belgique',
+  links: [
+    { label: 'Calendrier', href: '#calendrier' },
+    { label: 'Traditions', href: '#traditions' },
+    { label: 'La carte', href: '#carte' },
+    { label: 'Saveurs', href: '#saveurs' },
+    { label: 'Marchés', href: '#marches' },
+  ],
+}
+
 export const hero = {
   titleLine1: 'Noël',
   titleLine2: 'en Belgique',
@@ -154,6 +166,9 @@ export const footer = {
 //   city      → numele (titlul uriaș)
 //   tradition → eticheta aurie de sub titlu (scurt!)
 //   note      → notița „scrisă de mână” de lângă titlu (scurt, relaxat)
+//   heroPhoto → POZA MARE de sus, lângă titlu (polaroid)
+//               ex: public/poze/bruxelles/principala.jpg → src: 'poze/bruxelles/principala.jpg'
+//               (dacă nu vreți poză acolo, ștergeți rândul heroPhoto)
 //   intro     → paragraful mare de început
 //   sections  → secțiunile cu text: { title: '...', text: "..." }
 //               - adăugați câte secțiuni vreți (tradiții, obiceiuri, mâncare...)
@@ -189,6 +204,7 @@ export const mapSection = {
       city: 'Bruxelles',
       tradition: 'Le sapin de la Grand-Place',
       note: 'la capitale, rien que ça',
+      heroPhoto: { src: 'poze/bruxelles/principala.jpg', caption: 'Légende de la grande photo' },
       intro:
         "Texte à compléter. En décembre, Bruxelles change de visage : la Grand-Place s'illumine, un immense sapin se dresse au milieu des maisons dorées et toute la ville sent la gaufre et le vin chaud.",
       sections: [
@@ -228,6 +244,7 @@ export const mapSection = {
       city: 'Gand',
       tradition: 'Les bâtiments médiévaux en lumière',
       note: 'un château en plein centre',
+      heroPhoto: { src: 'poze/gand/principala.jpg', caption: 'Légende de la grande photo' },
       intro:
         "Texte à compléter. À Gand, le Moyen Âge s'allume pour Noël : le château des Comtes, les vieilles tours et les quais de la Lys brillent dans la nuit.",
       sections: [
@@ -250,6 +267,7 @@ export const mapSection = {
       city: 'Bruges',
       tradition: 'Patinoire et canaux illuminés',
       note: 'la carte postale',
+      heroPhoto: { src: 'poze/bruges/principala.jpg', caption: 'Légende de la grande photo' },
       intro:
         "Texte à compléter. Bruges ressemble à un conte de fées : une patinoire au pied du Beffroi, des canaux qui reflètent les lumières et des petites maisons sous la neige.",
       sections: [
@@ -272,6 +290,7 @@ export const mapSection = {
       city: 'Liège',
       tradition: 'Le Village de Noël',
       note: 'le plus vieux marché du pays',
+      heroPhoto: { src: 'poze/liege/principala.jpg', caption: 'Légende de la grande photo' },
       intro:
         "Texte à compléter. Liège, c'est plus de 200 chalets au cœur de la ville, une grande roue, du péket et le cougnou servi avec un bon chocolat chaud.",
       sections: [

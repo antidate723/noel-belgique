@@ -12,7 +12,7 @@ const rise = (delay) => ({
 
 export default function Hero() {
   return (
-    <header className="hero">
+    <header className="hero" id="top">
       <div className="hero-content">
         <motion.h1 {...rise(0)}>
           <span className="title-1">{hero.titleLine1}</span>

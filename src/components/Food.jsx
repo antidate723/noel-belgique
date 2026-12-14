@@ -4,7 +4,7 @@ import { food, foodSection } from '../content.js'
 // Liste à lignes fines : nom à gauche, description à droite
 export default function Food() {
   return (
-    <section className="section food">
+    <section id="saveurs" className="section food">
       <Reveal>
         <h2>{foodSection.title}</h2>
         <p className="sub">{foodSection.subtitle}</p>

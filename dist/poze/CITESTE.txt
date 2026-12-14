@@ -12,6 +12,7 @@ Apoi în src/content.js, la orașul respectiv, în "photos":
 - Puteți pune câte poze vreți (adăugați rânduri în "photos").
 - Merg .jpg, .jpeg, .png, .webp. Numele trebuie scris exact la fel
   (litere mari/mici contează!), fără spații și fără diacritice.
+- Poza mare de sus (lângă titlu) se numește principala.jpg (ideal verticală).
 - Ideal: poze orizontale, maxim ~1600 px lățime, ca să se încarce repede.
 - Dacă o poză lipsește, pe site apare un dreptunghi care vă spune
   exact ce fișier lipsește.
