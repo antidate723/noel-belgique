@@ -145,40 +145,75 @@ export const footer = {
 }
 
 // ============================================================
-//  ORAȘELE  (partea cu zoom pe hartă)
+//  ORAȘELE  (harta + „capitolul” fiecărui oraș)
 //  ------------------------------------------------------------
-//  Pentru fiecare oraș completați:
+//  Pe hartă dai click pe un oraș → camera intră în el și se deschide
+//  o pagină întreagă cu tot textul de mai jos. Puteți scrie CÂT VREȚI.
 //
-//   city      → numele orașului (titlul mare)
-//   tradition → eticheta aurie mică de sub titlu
-//   text      → paragraful principal (poate fi lung, se poate derula)
-//   facts     → listă de puncte: tradiții, obiceiuri, mâncare...
-//               (câte vreți: 0, 1, 5, 10...)
-//   photos    → pozele care se derulează singure în slider
-//               src     = unde e poza, în folderul public/poze/
-//                         ex: poza public/poze/bruxelles/1.jpg  →  src: 'poze/bruxelles/1.jpg'
-//               caption = textul scurt de sub poză
+//  Pentru fiecare oraș:
+//   city      → numele (titlul uriaș)
+//   tradition → eticheta aurie de sub titlu (scurt!)
+//   note      → notița „scrisă de mână” de lângă titlu (scurt, relaxat)
+//   intro     → paragraful mare de început
+//   sections  → secțiunile cu text: { title: '...', text: "..." }
+//               - adăugați câte secțiuni vreți (tradiții, obiceiuri, mâncare...)
+//               - pentru mai multe paragrafe într-o secțiune, puneți o listă:
+//                   text: ["Paragraful 1", "Paragraful 2", "Paragraful 3"]
+//               - note: '...'  (opțional) = o mică notiță de mână sub secțiune
+//   quote     → un citat mare  { text: "...", author: '...' }  (sau ștergeți-l)
+//   facts     → „Le saviez-vous ?”: bilețele lipite pe pagină (câte vreți)
+//   photos    → pozele polaroid care se schimbă singure
+//               poza public/poze/bruxelles/1.jpg  →  src: 'poze/bruxelles/1.jpg'
+//               caption = textul scris de mână sub poză
 //
 //   lon / lat → poziția pe hartă (NU le schimbați dacă nu adăugați un oraș nou)
 //   scene     → desenul din fundal: 'tree', 'castle', 'belfry' sau 'wheel'
 //
 //  ATENȚIE la ghilimele: dacă textul conține apostrof ( l'hiver ),
 //  puneți textul între ghilimele duble: "l'hiver"
-//  Puteți adăuga sau șterge orașe; totul se adaptează automat.
+//  Nu uitați virgula după fiecare rând / după fiecare } din listă.
 // ============================================================
 export const mapSection = {
+  note: 'on fait un tour ?',
   title: 'La Belgique, ville par ville',
-  subtitle: 'Défiler pour plonger dans chaque ville',
-  hint: 'Défiler pour commencer',
+  subtitle: "Choisis une ville sur la carte et entre dedans. Chaque ville a son histoire, ses traditions et ses coutumes de Noël.",
+  labels: {
+    close: 'Fermer',
+    scroll: 'Défiler',
+    facts: 'Le saviez-vous ?',
+    next: 'Ville suivante',
+    back: 'Retour à la carte',
+  },
   cities: [
     {
       city: 'Bruxelles',
       tradition: 'Le sapin de la Grand-Place',
-      text: "Texte à compléter. Un immense sapin illumine la Grand-Place chaque année. Plaisirs d'Hiver réunit chalets en bois, grande roue, patinoire et spectacle de lumières.",
+      note: 'la capitale, rien que ça',
+      intro:
+        "Texte à compléter. En décembre, Bruxelles change de visage : la Grand-Place s'illumine, un immense sapin se dresse au milieu des maisons dorées et toute la ville sent la gaufre et le vin chaud.",
+      sections: [
+        {
+          title: 'Les traditions',
+          text: [
+            "Texte à compléter. Chaque année, un grand sapin venu des Ardennes est installé sur la Grand-Place, à côté d'une crèche grandeur nature.",
+            "Deuxième paragraphe à compléter. On peut écrire autant de paragraphes qu'on veut.",
+          ],
+        },
+        {
+          title: 'Les coutumes',
+          text: "Texte à compléter. Plaisirs d'Hiver : chalets en bois, grande roue, patinoire et spectacle de sons et lumières sur la Grand-Place.",
+          note: 'à voir le soir, évidemment',
+        },
+        {
+          title: 'À table',
+          text: "Texte à compléter. Gaufres, chocolat chaud, spéculoos et, le 24 au soir, le grand repas du Réveillon en famille.",
+        },
+      ],
+      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
       facts: [
-        'Tradition ou coutume n° 1',
-        'Tradition ou coutume n° 2',
-        'Tradition ou coutume n° 3',
+        'Le saviez-vous n° 1 : à compléter',
+        'Le saviez-vous n° 2 : à compléter',
+        'Le saviez-vous n° 3 : à compléter',
       ],
       photos: [
         { src: 'poze/bruxelles/1.jpg', caption: 'Légende de la photo 1' },
@@ -192,11 +227,16 @@ export const mapSection = {
     {
       city: 'Gand',
       tradition: 'Les bâtiments médiévaux en lumière',
-      text: "Texte à compléter. Le château des Comtes et les vieilles tours sont mis en lumière, et le marché s'étend le long de la Lys.",
-      facts: [
-        'Tradition ou coutume n° 1',
-        'Tradition ou coutume n° 2',
+      note: 'un château en plein centre',
+      intro:
+        "Texte à compléter. À Gand, le Moyen Âge s'allume pour Noël : le château des Comtes, les vieilles tours et les quais de la Lys brillent dans la nuit.",
+      sections: [
+        { title: 'Les traditions', text: 'Texte à compléter.' },
+        { title: 'Les coutumes', text: 'Texte à compléter.' },
+        { title: 'À table', text: 'Texte à compléter.' },
       ],
+      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
+      facts: ['Le saviez-vous n° 1 : à compléter', 'Le saviez-vous n° 2 : à compléter'],
       photos: [
         { src: 'poze/gand/1.jpg', caption: 'Légende de la photo 1' },
         { src: 'poze/gand/2.jpg', caption: 'Légende de la photo 2' },
@@ -209,11 +249,16 @@ export const mapSection = {
     {
       city: 'Bruges',
       tradition: 'Patinoire et canaux illuminés',
-      text: "Texte à compléter. Une patinoire sur la place du Markt, au pied du Beffroi, des canaux illuminés et des maisons de contes de fées sous la neige.",
-      facts: [
-        'Tradition ou coutume n° 1',
-        'Tradition ou coutume n° 2',
+      note: 'la carte postale',
+      intro:
+        "Texte à compléter. Bruges ressemble à un conte de fées : une patinoire au pied du Beffroi, des canaux qui reflètent les lumières et des petites maisons sous la neige.",
+      sections: [
+        { title: 'Les traditions', text: 'Texte à compléter.' },
+        { title: 'Les coutumes', text: 'Texte à compléter.' },
+        { title: 'À table', text: 'Texte à compléter.' },
       ],
+      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
+      facts: ['Le saviez-vous n° 1 : à compléter', 'Le saviez-vous n° 2 : à compléter'],
       photos: [
         { src: 'poze/bruges/1.jpg', caption: 'Légende de la photo 1' },
         { src: 'poze/bruges/2.jpg', caption: 'Légende de la photo 2' },
@@ -226,11 +271,16 @@ export const mapSection = {
     {
       city: 'Liège',
       tradition: 'Le Village de Noël',
-      text: "Texte à compléter. Plus de 200 chalets au cœur de la ville, une grande roue, et le cougnou servi avec un chocolat chaud.",
-      facts: [
-        'Tradition ou coutume n° 1',
-        'Tradition ou coutume n° 2',
+      note: 'le plus vieux marché du pays',
+      intro:
+        "Texte à compléter. Liège, c'est plus de 200 chalets au cœur de la ville, une grande roue, du péket et le cougnou servi avec un bon chocolat chaud.",
+      sections: [
+        { title: 'Les traditions', text: 'Texte à compléter.' },
+        { title: 'Les coutumes', text: 'Texte à compléter.' },
+        { title: 'À table', text: 'Texte à compléter.' },
       ],
+      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
+      facts: ['Le saviez-vous n° 1 : à compléter', 'Le saviez-vous n° 2 : à compléter'],
       photos: [
         { src: 'poze/liege/1.jpg', caption: 'Légende de la photo 1' },
         { src: 'poze/liege/2.jpg', caption: 'Légende de la photo 2' },

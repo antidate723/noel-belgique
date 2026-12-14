@@ -291,7 +291,7 @@ function Market({ seed }) {
   )
 }
 
-const CityScene = forwardRef(function CityScene({ kind, index, mobile }, ref) {
+const CityScene = forwardRef(function CityScene({ kind, index, mobile, visible = false }, ref) {
   const k = LANDMARKS[kind] ? kind : Object.keys(LANDMARKS)[index % 4]
   const Landmark = LANDMARKS[k]
   const sky = SKIES[k]
@@ -299,7 +299,7 @@ const CityScene = forwardRef(function CityScene({ kind, index, mobile }, ref) {
     <div
       ref={ref}
       className="cs"
-      style={{ '--sky1': sky[0], '--sky2': sky[1], '--sky3': sky[2], visibility: 'hidden' }}
+      style={{ '--sky1': sky[0], '--sky2': sky[1], '--sky3': sky[2], visibility: visible ? 'visible' : 'hidden' }}
       aria-hidden="true"
     >
       <div className="cs-layer cs-sky" style={{ '--py': 20, '--pk': 0.15, '--pm': 4 }} />

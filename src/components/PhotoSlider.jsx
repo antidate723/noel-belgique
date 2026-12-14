@@ -37,7 +37,7 @@ function Photo({ photo }) {
   )
 }
 
-export default function PhotoSlider({ photos = [] }) {
+export default function PhotoSlider({ photos = [], polaroid = false }) {
   const [[i, dir], setState] = useState([0, 1])
   const [paused, setPaused] = useState(false)
   const n = photos.length
@@ -55,7 +55,8 @@ export default function PhotoSlider({ photos = [] }) {
   const photo = photos[i]
 
   return (
-    <div className="ps" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className={polaroid ? 'ps polaroid' : 'ps'} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {polaroid && <i className="tape" aria-hidden="true" />}
       <div className="ps-frame">
         <AnimatePresence initial={false} custom={dir}>
           <motion.div

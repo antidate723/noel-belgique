@@ -11,7 +11,7 @@
 
 ## Unde schimbi textul
 **Tot textul este în `src/content.js`.** Nu trebuie să atingi alt fișier.
-- Orașele (zoom pe hartă + slider de poze) sunt la `mapSection`, la sfârșitul fișierului. Instrucțiunile sunt scrise chiar acolo.
+- Orașele sunt la `mapSection`, la sfârșitul fișierului. Fiecare oraș are o pagină întreagă: puteți scrie oricât text (intro, secțiuni nelimitate, citat, „Le saviez-vous ?”). Instrucțiunile sunt scrise chiar acolo.
 
 ## Unde pui pozele
 În `public/poze/<oraș>/` (ex: `public/poze/bruxelles/1.jpg`), apoi le treci în `content.js` la `photos`.
@@ -35,7 +35,8 @@ Rezultatul este în folderul `dist/` (poți urca acel folder pe Netlify, Vercel 
 - `Countdown.jsx` – numărătoare inversă până la Crăciun
 - `Timeline.jsx` – calendarul vertical, linia se umple la scroll
 - `Traditions.jsx` – carduri care se întorc la click
-- `MapTour.jsx` – **plonjarea în orașe**: la scroll, camera zboară pe harta Belgiei, plonjează în fiecare oraș, se deschide un portal circular și intri în oraș (scenă desenată + text mare). Apoi ieși și zbori spre următorul oraș. Textele sunt în `mapSection` din `content.js` (`city`, `tradition`, `text`, `facts`). Câmpul `scene` alege desenul: `tree`, `castle`, `belfry`, `wheel`.
+- `MapTour.jsx` – **harta interactivă**: intră în pagină înclinată 3D, se mișcă după mouse; click pe un oraș → camera plonjează, se deschide un portal și intri în capitolul orașului. „Ville suivante” zboară direct în orașul următor. Esc sau „Fermer” te scot înapoi pe hartă.
+- `CityChapter.jsx` – **capitolul unui oraș**: scena desenată sus, apoi intro, secțiuni (câte vreți), citat, bilețele „Le saviez-vous ?” și pozele polaroid care stau lângă text.
 - `PhotoSlider.jsx` – sliderul de poze din fiecare oraș (merge singur, săgeți, swipe pe telefon)
 - `CityScene.jsx` – desenele orașelor (cer cu stele, case, monument, chalete de târg, ghirlande), pe straturi care se mișcă diferit (parallax, inclusiv după mouse)
 - `Food.jsx` – listă cu linii fine

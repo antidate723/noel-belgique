@@ -1,13 +1,12 @@
-// LA PLONGÉE DANS LES VILLES
-// Au scroll : la caméra vole au-dessus de la carte de Belgique, plonge dans
-// chaque ville, un portail circulaire s'ouvre et on entre dans la ville
-// (scène illustrée + texte). Puis on ressort et on vole vers la ville suivante.
+// LA CARTE INTERACTIVE
+// La carte entre dans la page en s'inclinant (3D). On clique sur une ville :
+// la caméra plonge dedans, un portail circulaire s'ouvre et on entre dans
+// le « chapitre » de la ville (CityChapter.jsx), une page entière avec tout le texte.
+// « Ville suivante » : on ressort et la caméra vole jusqu'à la ville suivante.
 // Tous les textes sont dans content.js → mapSection.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, cubicBezier, motion, transform, useMotionValueEvent, useScroll, useSpring } from 'framer-motion'
-import Icon from './Icon.jsx'
-import CityScene from './CityScene.jsx'
-import PhotoSlider from './PhotoSlider.jsx'
+import { animate, motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
+import CityChapter from './CityChapter.jsx'
 import { mapSection } from '../content.js'
 
 // Projection simple : 1° de longitude ≈ 70,5 km, 1° de latitude ≈ 111 km (à 50,5° N)
@@ -32,13 +31,13 @@ const WORLD_H = 250
 const CENTER = proj(4.45, 50.5)
 
 const LABELS = [
-  { t: 'Mer du Nord', lon: 2.3, lat: 51.5 },
+  { t: 'Mer du Nord', lon: 2.45, lat: 51.45 },
   { t: 'Pays-Bas', lon: 4.7, lat: 51.62 },
   { t: 'Allemagne', lon: 6.55, lat: 50.2 },
   { t: 'France', lon: 3.5, lat: 49.85 },
 ]
 
-// petits points de « villages » pour donner de la matière quand on zoome
+// petits points de « villages »
 const DOTS = (() => {
   const out = []
   let s = 7
@@ -47,194 +46,221 @@ const DOTS = (() => {
   return out.map(([lo, la]) => proj(lo, la))
 })()
 
-const ease = cubicBezier(0.65, 0, 0.35, 1)
-const HEAD = 0.04 // début : carte entière
-const TAIL = 0.05 // fin : retour à la carte entière
-const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const EASE = [0.65, 0, 0.35, 1]
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const lerp = (a, b, k) => a + (b - a) * k
 
 export default function MapTour() {
   const { cities } = mapSection
   const n = cities.length
-  const trackRef = useRef(null)
+  const sectionRef = useRef(null)
   const stageRef = useRef(null)
   const worldRef = useRef(null)
-  const routeRef = useRef(null)
+  const portalRef = useRef(null)
   const ringRef = useRef(null)
-  const headRef = useRef(null)
-  const hintRef = useRef(null)
-  const sceneRefs = useRef([])
-  const [near, setNear] = useState(-1)
-  const [inside, setInside] = useState(-1)
-  const [reduce, setReduce] = useState(false)
+  const cam = useRef(null)
+  const busyRef = useRef(false)
+  const [open, setOpen] = useState(-1)
+  const [hover, setHover] = useState(-1)
+  const [seen, setSeen] = useState(false)
   const [mobile, setMobile] = useState(false)
+  const reduce = useRef(false)
 
   const pts = cities.map((c) => proj(c.lon, c.lat))
-  const cum = [0]
-  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
-  const total = cum[n - 1] || 1
-  const routePath = 'M' + pts.map((p) => p.join(',')).join(' L')
+  // le trajet relie les villes d'ouest en est
+  const routePath = 'M' + [...pts].sort((a, b) => a[0] - b[0]).map((p) => p.join(',')).join(' L')
 
-  useEffect(() => {
-    setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    const m = () => setMobile(window.innerWidth < 760)
-    m()
-    window.addEventListener('resize', m)
-    return () => window.removeEventListener('resize', m)
-  }, [])
-
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] })
-  const progress = useSpring(scrollYProgress, { stiffness: 70, damping: 24, mass: 0.7 })
-
-  const apply = useCallback(
-    (p) => {
-      const stage = stageRef.current
-      const world = worldRef.current
-      if (!stage || !world) return
-      const W = stage.clientWidth
-      const H = stage.clientHeight
-      const mob = W < 760
-      // où la ville visée apparaît à l'écran
-      const tx = mob ? W / 2 : W * 0.66
-      const ty = mob ? H * 0.34 : H * 0.5
-      const s0 = Math.min((mob ? W * 0.92 : W * 0.56) / WORLD_W, (mob ? H * 0.46 : H * 0.8) / WORLD_H) * 1.15
-      const sCity = s0 * 3.2
-      const sDeep = s0 * 70
-      const L = (1 - HEAD - TAIL) / n
-
-      // ----- caméra : position + zoom (interpolé en log pour un zoom régulier)
-      const xs = [0, HEAD]
-      const cx = [CENTER[0], CENTER[0]]
-      const cy = [CENTER[1], CENTER[1]]
-      const ls = [Math.log(s0), Math.log(s0)]
-      const push = (x, pt, s) => {
-        xs.push(x)
-        cx.push(pt[0])
-        cy.push(pt[1])
-        ls.push(Math.log(s))
-      }
-      for (let i = 0; i < n; i++) {
-        const a = HEAD + L * i
-        if (i > 0) {
-          // saut entre deux villes : on dézoome un peu au milieu du vol
-          const mid = [(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2]
-          push(a + 0.08 * L, mid, sCity * 0.55)
-        }
-        push(a + 0.24 * L, pts[i], sCity)
-        push(a + 0.38 * L, pts[i], sDeep)
-        push(a + 0.86 * L, pts[i], sDeep)
-        push(a + 0.96 * L, pts[i], sCity)
-      }
-      push(1, CENTER, s0)
-      const opts = { ease, clamp: true }
-      const x = transform(p, xs, cx, opts)
-      const y = transform(p, xs, cy, opts)
-      const s = Math.exp(transform(p, xs, ls, opts))
-
-      world.style.setProperty('--s', s)
-      world.style.transform = `translate3d(${tx - x * s}px, ${ty - y * s}px, 0) scale(${s})`
-
-      // ----- portail : 0 = fermé, 1 = plein écran
-      const ox = [0]
-      const ov = [0]
-      for (let i = 0; i < n; i++) {
-        const a = HEAD + L * i
-        ox.push(a + 0.28 * L, a + 0.4 * L, a + 0.85 * L, a + 0.93 * L)
-        ov.push(0, 1, 1, 0)
-      }
-      ox.push(1)
-      ov.push(0)
-      const o = transform(p, ox, ov, { clamp: true })
-
-      const idx = Math.min(n - 1, Math.max(0, Math.floor((p - HEAD) / L)))
-      const a = HEAD + L * idx
-      const t = clamp01((p - (a + 0.28 * L)) / (0.65 * L))
-      const maxR = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty)) + 40
-      const R = maxR * Math.pow(o, 1.8)
-
-      sceneRefs.current.forEach((el, i) => {
-        if (!el) return
-        const show = i === idx && o > 0.001
-        el.style.visibility = show ? 'visible' : 'hidden'
-        if (show) {
-          el.style.clipPath = o >= 0.999 ? 'none' : `circle(${R}px at ${tx}px ${ty}px)`
-          el.style.setProperty('--o', o)
-          el.style.setProperty('--t', t)
-        }
-      })
-
-      // anneau lumineux sur le bord du portail
-      const ring = ringRef.current
-      if (ring) {
-        ring.style.opacity = o > 0.001 && o < 0.999 ? Math.min(1, 4 * o * (1 - o) + 0.2) : 0
-        ring.style.width = ring.style.height = `${R * 2}px`
-        ring.style.transform = `translate3d(${tx - R}px, ${ty - R}px, 0)`
-      }
-
-      // ----- trajet qui se dessine d'une ville à l'autre
-      const rx = [0]
-      const rv = [0]
-      for (let i = 1; i < n; i++) {
-        const ai = HEAD + L * i
-        rx.push(ai - 0.04 * L, ai + 0.24 * L)
-        rv.push(cum[i - 1], cum[i])
-      }
-      rx.push(1)
-      rv.push(total)
-      if (routeRef.current) {
-        const d = rx.length > 2 ? transform(p, rx, rv, opts) : 0
-        routeRef.current.style.strokeDashoffset = total - d
-      }
-
-      // titre + indication visibles seulement au début
-      const headO = transform(p, [0, HEAD + 0.12 * L, 1 - TAIL * 0.6, 1], [1, 0, 0, 1], { clamp: true })
-      if (headRef.current) headRef.current.style.opacity = headO
-      if (hintRef.current) hintRef.current.style.opacity = transform(p, [0, HEAD + 0.1 * L], [1, 0], { clamp: true })
-
-      const nearIdx = p < HEAD || p > 1 - TAIL * 0.5 ? -1 : idx
-      setNear((v) => (v === nearIdx ? v : nearIdx))
-      const ins = o > 0.6 ? idx : -1
-      setInside((v) => (v === ins ? v : ins))
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [n, total]
-  )
-
-  useMotionValueEvent(progress, 'change', apply)
-  useEffect(() => {
-    apply(progress.get())
-    const onResize = () => apply(progress.get())
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [apply, progress, reduce, mobile])
-
-  // parallax à la souris dans la scène
-  const onMove = (e) => {
+  // ---------- caméra ----------
+  const size = () => {
     const st = stageRef.current
-    if (!st) return
-    const r = st.getBoundingClientRect()
-    st.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5) * 2)
-    st.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5) * 2)
+    return st ? [st.clientWidth, st.clientHeight] : [window.innerWidth, window.innerHeight]
+  }
+  const overview = useCallback(() => {
+    const [W, H] = size()
+    const mob = W < 760
+    const s0 = Math.min((mob ? W * 0.9 : W * 0.55) / WORLD_W, (mob ? H * 0.5 : H * 0.78) / WORLD_H) * 1.1
+    return { x: CENTER[0], y: CENTER[1], s: s0, ax: mob ? W / 2 : W * 0.63, ay: mob ? H * 0.36 : H * 0.53 }
+  }, [])
+  const deep = (i) => {
+    const [W, H] = size()
+    const o = overview()
+    return { x: pts[i][0], y: pts[i][1], s: o.s * 45, ax: W / 2, ay: H / 2 }
+  }
+  const render = () => {
+    const w = worldRef.current
+    const c = cam.current
+    if (!w || !c) return
+    w.style.setProperty('--s', c.s)
+    w.style.transform = `translate3d(${c.ax - c.x * c.s}px, ${c.ay - c.y * c.s}px, 0) scale(${c.s})`
+  }
+  // vol de la caméra (zoom interpolé en log, avec un « saut » optionnel au milieu)
+  const fly = (to, duration, hop = 0) => {
+    const from = { ...cam.current }
+    if (reduce.current) {
+      cam.current = to
+      render()
+      return Promise.resolve()
+    }
+    return new Promise((resolve) =>
+      animate(0, 1, {
+        duration,
+        ease: EASE,
+        onUpdate: (k) => {
+          const ls = lerp(Math.log(from.s), Math.log(to.s), k) - hop * Math.sin(Math.PI * k)
+          cam.current = {
+            x: lerp(from.x, to.x, k),
+            y: lerp(from.y, to.y, k),
+            s: Math.exp(ls),
+            ax: lerp(from.ax, to.ax, k),
+            ay: lerp(from.ay, to.ay, k),
+          }
+          render()
+        },
+        onComplete: resolve,
+      })
+    )
   }
 
-  const current = inside >= 0 ? cities[inside] : null
+  // ---------- portail ----------
+  const setPortal = (o) => {
+    const p = portalRef.current
+    const ring = ringRef.current
+    const W = window.innerWidth
+    const H = window.innerHeight
+    const R = (Math.hypot(W, H) / 2 + 40) * Math.pow(o, 1.7)
+    if (p) {
+      p.style.visibility = o > 0.001 ? 'visible' : 'hidden'
+      p.style.clipPath = o >= 0.999 ? 'none' : `circle(${R}px at ${W / 2}px ${H / 2}px)`
+    }
+    if (ring) {
+      ring.style.opacity = o > 0.001 && o < 0.999 ? Math.min(1, 4 * o * (1 - o) + 0.2) : 0
+      ring.style.width = ring.style.height = `${R * 2}px`
+      ring.style.transform = `translate3d(${W / 2 - R}px, ${H / 2 - R}px, 0)`
+    }
+  }
+  const portal = (from, to, duration) =>
+    reduce.current
+      ? (setPortal(to), Promise.resolve())
+      : new Promise((resolve) => animate(from, to, { duration, ease: [0.7, 0, 0.3, 1], onUpdate: setPortal, onComplete: resolve }))
+
+  const lock = (on) => {
+    document.documentElement.classList.toggle('is-locked', on)
+  }
+
+  // ---------- actions ----------
+  const enter = async (i) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    setHover(-1)
+    // on cale d'abord la carte en plein écran
+    const top = sectionRef.current.getBoundingClientRect().top + window.scrollY
+    if (Math.abs(window.scrollY - top) > 4) {
+      window.scrollTo({ top, behavior: reduce.current ? 'auto' : 'smooth' })
+      const t0 = performance.now()
+      while (Math.abs(window.scrollY - top) > 2 && performance.now() - t0 < 1200) await wait(30)
+      window.scrollTo({ top, behavior: 'auto' })
+    }
+    lock(true)
+    const flight = fly(deep(i), 1.5)
+    await wait(reduce.current ? 0 : 1000)
+    setOpen(i)
+    await portal(0, 1, 0.9)
+    await flight
+    busyRef.current = false
+  }
+
+  const leave = async () => {
+    if (busyRef.current) return
+    busyRef.current = true
+    await portal(1, 0, 0.75)
+    setOpen(-1)
+    lock(false)
+    await fly(overview(), 1.3)
+    busyRef.current = false
+  }
+
+  const goTo = async (j) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    await portal(1, 0, 0.7)
+    setOpen(-1)
+    await fly(deep(j), 2, Math.log(45 / 2.2))
+    setOpen(j)
+    await portal(0, 1, 0.9)
+    busyRef.current = false
+  }
+
+  // ---------- effets ----------
+  useEffect(() => {
+    reduce.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const onResize = () => {
+      setMobile(window.innerWidth < 760)
+      if (!busyRef.current) {
+        cam.current = open >= 0 ? deep(open) : overview()
+        render()
+      }
+    }
+    if (!cam.current) cam.current = overview()
+    onResize()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && open >= 0) leave()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 })
+    if (sectionRef.current) io.observe(sectionRef.current)
+    return () => {
+      io.disconnect()
+      lock(false)
+    }
+  }, [])
+
+  // entrée 3D au scroll + inclinaison à la souris
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'start start'] })
+  const enterTilt = useTransform(scrollYProgress, [0, 1], [38, 0])
+  const enterScale = useTransform(scrollYProgress, [0, 1], [0.82, 1])
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const rx = useSpring(useTransform(my, [-1, 1], [5, -5]), { stiffness: 80, damping: 18 })
+  const ry = useSpring(useTransform(mx, [-1, 1], [-7, 7]), { stiffness: 80, damping: 18 })
+  const rotateX = useTransform([enterTilt, rx], ([a, b]) => a + b)
+  const onMove = (e) => {
+    if (busyRef.current || open >= 0 || mobile) return
+    const r = stageRef.current.getBoundingClientRect()
+    mx.set(((e.clientX - r.left) / r.width - 0.5) * 2)
+    my.set(((e.clientY - r.top) / r.height - 0.5) * 2)
+  }
+  const resetTilt = () => {
+    mx.set(0)
+    my.set(0)
+  }
+
+  const next = open >= 0 ? (open + 1) % n : 0
 
   return (
-    <section className={reduce ? 'map map-static' : 'map'} aria-label={mapSection.title}>
-      <div className="map-track" ref={trackRef} style={reduce ? undefined : { height: `${n * 260 + 100}vh` }}>
-        <div className="map-stage" ref={stageRef} onMouseMove={reduce ? undefined : onMove}>
-          <div className="map-grid" aria-hidden="true" />
-          <div className="map-head" ref={headRef}>
-            <h2>{mapSection.title}</h2>
-            <p className="sub">{mapSection.subtitle}</p>
-          </div>
+    <section className={seen ? 'map seen' : 'map'} ref={sectionRef} aria-label={mapSection.title} id="carte">
+      <div className="map-stage" ref={stageRef} onMouseMove={onMove} onMouseLeave={resetTilt}>
+        <div className="map-grid" aria-hidden="true" />
 
-          <div className="map-world" ref={worldRef} style={{ width: WORLD_W, height: WORLD_H }} aria-hidden="true">
-            <svg width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} style={{ overflow: 'visible' }}>
+        <motion.div className="map-tilt" style={{ rotateX, rotateY: ry, scale: enterScale }}>
+          <div className="map-world" ref={worldRef} style={{ width: WORLD_W, height: WORLD_H }}>
+            <svg width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} style={{ overflow: 'visible' }} aria-hidden="true">
               <defs>
                 <clipPath id="be-clip">
                   <path d={outlinePath} />
                 </clipPath>
               </defs>
+              <path d={outlinePath} className="map-land-shadow" />
               <path d={outlinePath} className="map-land-glow" />
               <path d={outlinePath} className="map-land" />
               <g clipPath="url(#be-clip)">
@@ -242,157 +268,90 @@ export default function MapTour() {
                   <circle key={i} cx={dx} cy={dy} r="0.45" className="map-village" />
                 ))}
               </g>
-              {n > 1 && (
-                <>
-                  <path d={routePath} className="map-route-bg" />
-                  <path
-                    d={routePath}
-                    ref={routeRef}
-                    className="map-route"
-                    style={{ strokeDasharray: total, strokeDashoffset: total }}
-                  />
-                </>
-              )}
+              {n > 1 && <path d={routePath} className="map-route" pathLength="1" />}
             </svg>
             {LABELS.map((l) => {
               const [x, y] = proj(l.lon, l.lat)
               return (
-                <span key={l.t} className="map-pin map-region" style={{ left: x, top: y }}>
+                <span key={l.t} className="map-pin map-region" style={{ left: x, top: y }} aria-hidden="true">
                   <span className="map-pin-in">{l.t}</span>
                 </span>
               )
             })}
             {cities.map((c, i) => (
-              <span key={c.city} className={i === near ? 'map-pin on' : 'map-pin'} style={{ left: pts[i][0], top: pts[i][1] }}>
+              <span
+                key={c.city}
+                className={'map-pin city' + (i === hover ? ' on' : '')}
+                style={{ left: pts[i][0], top: pts[i][1], '--d': `${0.6 + i * 0.15}s` }}
+              >
                 <span className="map-pin-in">
-                  <i className="map-dot" />
-                  <span className="map-name">{c.city}</span>
+                  <button
+                    className="map-city-btn"
+                    onClick={() => enter(i)}
+                    onMouseEnter={() => setHover(i)}
+                    onMouseLeave={() => setHover(-1)}
+                    onFocus={() => setHover(i)}
+                    onBlur={() => setHover(-1)}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <i className="map-dot" />
+                    <span className="map-name">
+                      {c.city}
+                      <small>{c.tradition}</small>
+                    </span>
+                  </button>
                 </span>
               </span>
             ))}
           </div>
+        </motion.div>
 
-          {!reduce && (
-            <>
-              {cities.map((c, i) => (
-                <CityScene
-                  key={c.city}
-                  ref={(el) => (sceneRefs.current[i] = el)}
-                  kind={c.scene}
-                  index={i}
-                  mobile={mobile}
-                />
-              ))}
-              <div className="portal-ring" ref={ringRef} aria-hidden="true" />
-              <div className={current ? 'dive-scrim on' : 'dive-scrim'} aria-hidden="true" />
-            </>
-          )}
-
-          <div className="dive-text-wrap">
-            {reduce ? (
-              <ul className="map-list">
-                {cities.map((c) => (
-                  <li key={c.city}>
-                    <h3>{c.city}</h3>
-                    <p className="map-trad">{c.tradition}</p>
-                    <p>{c.text}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <AnimatePresence mode="wait">
-                {current && <CityText key={current.city} city={current} i={inside} n={n} />}
-              </AnimatePresence>
-            )}
-          </div>
-
-          {!reduce && (
-            <p className="map-hint" ref={hintRef}>
-              {mapSection.hint}
-              <Icon name="arrow-down" />
-            </p>
-          )}
-
-          {!reduce && (
-            <div className="map-ticks" aria-hidden="true">
-              {cities.map((c, i) => (
-                <i key={c.city} className={i === near ? 'on' : ''} />
-              ))}
-            </div>
-          )}
+        <div className="map-side">
+          <p className="hand map-hand">{mapSection.note}</p>
+          <h2>{mapSection.title}</h2>
+          <p className="sub">{mapSection.subtitle}</p>
+          <ol className="map-list">
+            {cities.map((c, i) => (
+              <li key={c.city}>
+                <button
+                  className={i === hover ? 'on' : ''}
+                  onClick={() => enter(i)}
+                  onMouseEnter={() => setHover(i)}
+                  onMouseLeave={() => setHover(-1)}
+                  onFocus={() => setHover(i)}
+                  onBlur={() => setHover(-1)}
+                >
+                  <span className="ml-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="ml-city">{c.city}</span>
+                  <span className="ml-trad">{c.tradition}</span>
+                  <svg className="ml-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-    </section>
-  )
-}
 
-/* ---------- le texte qui apparaît dans la ville ---------- */
-const ez = [0.22, 1, 0.36, 1]
-const wrapV = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
-  exit: { opacity: 0, y: -24, filter: 'blur(8px)', transition: { duration: 0.3, ease: ez } },
-}
-const lineV = {
-  hidden: { opacity: 0, y: 28, filter: 'blur(6px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: ez } },
-}
-const titleV = { hidden: {}, show: { transition: { staggerChildren: 0.035 } } }
-const charV = {
-  hidden: { y: '110%', rotate: 8, opacity: 0 },
-  show: { y: '0%', rotate: 0, opacity: 1, transition: { duration: 0.7, ease: ez } },
-}
-
-const photoV = {
-  hidden: { opacity: 0, scale: 0.85, rotate: 3, y: 40 },
-  show: { opacity: 1, scale: 1, rotate: 0, y: 0, transition: { duration: 0.9, ease: ez, delay: 0.15 } },
-}
-
-function CityText({ city, i, n }) {
-  return (
-    <motion.div className="dive-layout" variants={wrapV} initial="hidden" animate="show" exit="exit">
-      <div className="dive-card">
-      <motion.div className="dive-count" variants={lineV}>
-        <span>{String(i + 1).padStart(2, '0')}</span>
-        <i />
-        <span>{String(n).padStart(2, '0')}</span>
-      </motion.div>
-      <motion.h3 className="dive-city" variants={titleV} aria-label={city.city}>
-        {city.city.split(' ').map((word, w) => (
-          <span className="dive-word" key={w} aria-hidden="true">
-            {[...word].map((ch, k) => (
-              <span className="dive-ch" key={k}>
-                <motion.span variants={charV}>{ch}</motion.span>
-              </span>
-            ))}
-          </span>
-        ))}
-      </motion.h3>
-      {city.tradition && (
-        <motion.p className="dive-trad" variants={lineV}>
-          {city.tradition}
-        </motion.p>
-      )}
-      {city.text && (
-        <motion.p className="dive-body" variants={lineV}>
-          {city.text}
-        </motion.p>
-      )}
-      {city.facts && city.facts.length > 0 && (
-        <motion.ul className="dive-facts" variants={titleV}>
-          {city.facts.map((f) => (
-            <motion.li key={f} variants={lineV}>
-              {f}
-            </motion.li>
-          ))}
-        </motion.ul>
-      )}
+      {/* le portail plein écran + le chapitre de la ville */}
+      <div className="portal-ring" ref={ringRef} aria-hidden="true" />
+      <div className="portal" ref={portalRef} style={{ visibility: 'hidden' }}>
+        {open >= 0 && (
+          <CityChapter
+            key={open}
+            city={cities[open]}
+            index={open}
+            n={n}
+            next={cities[next]}
+            mobile={mobile}
+            onClose={leave}
+            onNext={() => goTo(next)}
+          />
+        )}
       </div>
-      {city.photos && city.photos.length > 0 && (
-        <motion.div className="dive-photos" variants={photoV}>
-          <PhotoSlider photos={city.photos} />
-        </motion.div>
-      )}
-    </motion.div>
+    </section>
   )
 }
