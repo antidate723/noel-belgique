@@ -287,6 +287,26 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   font-size: 14px; font-weight: 500; transition: background-color 200ms var(--ease), transform 200ms var(--ease);
 }
 .ch-close:hover { background: var(--accent); color: var(--accent-ink); }
+/* barre du tour (précédente · points · suivante) */
+.ch-tour {
+  position: fixed; z-index: 60; top: 20px; left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 4px; border-radius: 999px;
+  background: rgba(14, 13, 12, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(239, 233, 222, 0.2);
+}
+.ch-tour-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; white-space: nowrap; transition: background-color 200ms var(--ease), color 200ms var(--ease), opacity 200ms var(--ease);
+}
+.ch-tour-btn:hover:not(:disabled) { background: rgba(239, 233, 222, 0.12); }
+.ch-tour-btn.next { background: var(--accent); color: var(--accent-ink); }
+.ch-tour-btn.next:hover { background: #ecb45e; }
+.ch-tour-btn:disabled { opacity: 0.3; cursor: default; }
+.ch-tour-btn:active:not(:disabled) { transform: scale(0.96); }
+.ch-tour-dots { display: inline-flex; gap: 6px; padding: 0 8px; }
+.ch-tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(239, 233, 222, 0.28); transition: background-color 300ms var(--ease), width 300ms var(--ease); }
+.ch-tour-dots i.done { background: rgba(224, 162, 67, 0.55); }
+.ch-tour-dots i.on { width: 20px; border-radius: 4px; background: var(--accent); }
+.portal-veil { position: absolute; inset: 0; z-index: 70; background: var(--bg); opacity: 0; pointer-events: none; }
 .ch-close:active { transform: scale(0.96); }
 
 .ch-hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
@@ -398,6 +418,8 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 
   .ch-close span { display: none; }
   .ch-close { padding: 0; width: 44px; justify-content: center; top: 14px; right: 14px; }
+  .ch-tour { top: 14px; left: 14px; transform: none; }
+  .ch-tour-btn { padding: 0 9px; }
   .ch-hero-shade { background: linear-gradient(0deg, rgba(8, 8, 12, 0.9) 0%, rgba(8, 8, 12, 0.4) 50%, transparent 75%); }
   .ch-hero-in { top: auto; bottom: 120px; margin-top: 0; }
   .ch-cue { bottom: 20px; }

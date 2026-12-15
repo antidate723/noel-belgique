@@ -169,7 +169,7 @@ export const giftSection = {
 
 export const footer = {
   greetings: ['Joyeux Noël', 'Vrolijk Kerstfeest', 'Frohe Weihnachten'],
-  credits: 'Projet de français · Classe de … · Équipe : …',
+  credits: 'Projet de français · Noël en Belgique · 2026 · Photos : Wikimedia Commons',
 }
 
 // ============================================================
@@ -213,7 +213,12 @@ export const mapSection = {
     scroll: 'Défiler',
     facts: 'Le saviez-vous ?',
     next: 'Ville suivante',
+    prev: 'Ville précédente',
     back: 'Retour à la carte',
+    finish: 'Fin du tour',
+    finishGo: 'Continuer la visite',
+    finishSub: 'Saveurs de Noël, marchés et plus encore',
+    keys: 'Flèches ← → pour changer de ville',
   },
   cities: [
     {
@@ -222,35 +227,38 @@ export const mapSection = {
       note: 'la capitale, rien que ça',
       background: 'poze/bruxelles/fundal.jpg',
       intro:
-        "Texte à compléter. En décembre, Bruxelles change de visage : la Grand-Place s'illumine, un immense sapin se dresse au milieu des maisons dorées et toute la ville sent la gaufre et le vin chaud.",
+        "En décembre, Bruxelles change de visage : la Grand-Place s'illumine, un immense sapin se dresse au milieu des maisons dorées et toute la ville sent la gaufre et le vin chaud.",
       sections: [
         {
           title: 'Les traditions',
           text: [
-            "Texte à compléter. Chaque année, un grand sapin venu des Ardennes est installé sur la Grand-Place, à côté d'une crèche grandeur nature.",
-            "Deuxième paragraphe à compléter. On peut écrire autant de paragraphes qu'on veut.",
+            "Chaque année, un grand sapin est installé au centre de la Grand-Place. Il est souvent offert par une région de Belgique ou par un pays ami, et c'est toujours un événement quand il arrive en ville.",
+            "Juste à côté, on installe une crèche de Noël. Le soir, les familles viennent admirer le sapin, la crèche et les façades des anciennes maisons des corporations, inscrites au patrimoine mondial de l'UNESCO.",
           ],
         },
         {
           title: 'Les coutumes',
-          text: "Texte à compléter. Plaisirs d'Hiver : chalets en bois, grande roue, patinoire et spectacle de sons et lumières sur la Grand-Place.",
+          text: [
+            "Depuis 2002, la ville organise « Plaisirs d'Hiver » : plus de deux cents chalets en bois, une grande roue, une patinoire et des manèges, de la Bourse jusqu'au quartier Sainte-Catherine.",
+            "Tous les soirs, un spectacle de sons et lumières est projeté sur les façades de la Grand-Place. Même le Manneken-Pis reçoit un costume pour les fêtes !",
+          ],
           note: 'à voir le soir, évidemment',
         },
         {
           title: 'À table',
-          text: "Texte à compléter. Gaufres, chocolat chaud, spéculoos et, le 24 au soir, le grand repas du Réveillon en famille.",
+          text: "Sur le marché, on goûte une gaufre de Bruxelles, légère et rectangulaire, avec du sucre impalpable. On boit un chocolat chaud ou un vin chaud, et le 24 au soir, les familles se retrouvent pour le grand repas du Réveillon.",
         },
       ],
-      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
+      quote: { text: 'La Grand-Place est un riche théâtre.', author: 'Jean Cocteau' },
       facts: [
-        'Le saviez-vous n° 1 : à compléter',
-        'Le saviez-vous n° 2 : à compléter',
-        'Le saviez-vous n° 3 : à compléter',
+        'La Grand-Place est inscrite au patrimoine mondial de l’UNESCO depuis 1998.',
+        'Le sapin de la Grand-Place mesure souvent plus de 20 mètres de haut.',
+        'Le Manneken-Pis possède plus de mille costumes, dont un costume de Saint-Nicolas.',
       ],
       photos: [
-        { src: 'poze/bruxelles/1.jpg', caption: 'Légende de la photo 1' },
-        { src: 'poze/bruxelles/2.jpg', caption: 'Légende de la photo 2' },
-        { src: 'poze/bruxelles/3.jpg', caption: 'Légende de la photo 3' },
+        { src: 'poze/bruxelles/fundal.jpg', caption: 'Le sapin et l’Hôtel de Ville, la nuit' },
+        { src: 'poze/bruxelles/1.jpg', caption: 'Le sapin bleu de la Grand-Place' },
+        { src: 'poze/bruxelles/3.jpg', caption: 'La Grand-Place en décembre' },
       ],
       lon: 4.352,
       lat: 50.847,
@@ -262,18 +270,36 @@ export const mapSection = {
       note: 'un château en plein centre',
       background: 'poze/gand/fundal.jpg',
       intro:
-        "Texte à compléter. À Gand, le Moyen Âge s'allume pour Noël : le château des Comtes, les vieilles tours et les quais de la Lys brillent dans la nuit.",
+        "À Gand, le Moyen Âge s'allume pour Noël : le château des Comtes, les vieilles tours et les quais de la Lys brillent dans la nuit.",
       sections: [
-        { title: 'Les traditions', text: 'Texte à compléter.' },
-        { title: 'Les coutumes', text: 'Texte à compléter.' },
-        { title: 'À table', text: 'Texte à compléter.' },
+        {
+          title: 'Les traditions',
+          text: [
+            "Gand est une ville flamande : ici, on dit « Kerstmis » pour Noël et « Vrolijk Kerstfeest » pour se souhaiter de bonnes fêtes.",
+            "Le marché de Noël s'installe entre la cathédrale Saint-Bavon, le Beffroi et le Korenmarkt. Il y a des chalets en bois, une grande roue et une patinoire.",
+          ],
+        },
+        {
+          title: 'Les coutumes',
+          text: "Le soir, les Gantois se promènent le long de la Graslei et de la Korenlei, les deux quais de la Lys. Les façades des anciennes maisons se reflètent dans l'eau, et la ville applique un plan lumière pour mettre en valeur ses monuments.",
+          note: 'les trois tours, à ne pas rater',
+        },
+        {
+          title: 'À table',
+          text: "La spécialité de Gand, c'est le « cuberdon », ou « neuzeke » (petit nez) : un bonbon violet en forme de cône, liquide à l'intérieur. On mange aussi le waterzooi, un plat chaud au poulet ou au poisson, parfait pour l'hiver.",
+        },
       ],
-      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
-      facts: ['Le saviez-vous n° 1 : à compléter', 'Le saviez-vous n° 2 : à compléter'],
+      quote: { text: 'Je mettrais Paris dans mon Gand.', author: 'Charles Quint (légende), né à Gand en 1500' },
+      facts: [
+        'Le château des Comtes (Gravensteen) a été construit en 1180.',
+        'La cathédrale Saint-Bavon abrite « L’Agneau mystique » des frères Van Eyck.',
+        'Le cuberdon doit être mangé vite : après quelques semaines, il durcit.',
+      ],
       photos: [
-        { src: 'poze/gand/1.jpg', caption: 'Légende de la photo 1' },
-        { src: 'poze/gand/2.jpg', caption: 'Légende de la photo 2' },
-        { src: 'poze/gand/3.jpg', caption: 'Légende de la photo 3' },
+        { src: 'poze/gand/fundal.jpg', caption: 'Le marché de Noël du Korenmarkt' },
+        { src: 'poze/gand/1.jpg', caption: 'Le château des Comtes' },
+        { src: 'poze/gand/2.jpg', caption: 'La Graslei, au bord de la Lys' },
+        { src: 'poze/gand/3.jpg', caption: 'Les cuberdons, bonbons de Gand' },
       ],
       lon: 3.725,
       lat: 51.054,
@@ -285,18 +311,36 @@ export const mapSection = {
       note: 'la carte postale',
       background: 'poze/bruges/fundal.jpg',
       intro:
-        "Texte à compléter. Bruges ressemble à un conte de fées : une patinoire au pied du Beffroi, des canaux qui reflètent les lumières et des petites maisons sous la neige.",
+        "Bruges ressemble à un conte de fées : une patinoire au pied du Beffroi, des canaux qui reflètent les lumières et des petites maisons sous la neige.",
       sections: [
-        { title: 'Les traditions', text: 'Texte à compléter.' },
-        { title: 'Les coutumes', text: 'Texte à compléter.' },
-        { title: 'À table', text: 'Texte à compléter.' },
+        {
+          title: 'Les traditions',
+          text: [
+            "Le marché de Noël se tient sur le Markt, la grande place, et sur la place Simon Stevin. Au milieu des chalets, une patinoire attire les familles du matin au soir.",
+            "Le carillon du Beffroi joue des airs de Noël, et ses cloches résonnent dans toute la vieille ville.",
+          ],
+        },
+        {
+          title: 'Les coutumes',
+          text: "On visite Bruges à pied, en bateau sur les canaux ou en calèche. Pendant les fêtes, les rues, les ponts et les canaux sont décorés de lumières, et la ville organise parfois un festival de sculptures de glace et de neige.",
+          note: 'prévoir des gants !',
+        },
+        {
+          title: 'À table',
+          text: "Bruges est la ville du chocolat : on y trouve des dizaines de chocolatiers et même un musée du chocolat. Sur le marché, on se réchauffe avec un chocolat chaud, des frites ou une gaufre.",
+        },
       ],
-      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
-      facts: ['Le saviez-vous n° 1 : à compléter', 'Le saviez-vous n° 2 : à compléter'],
+      quote: { text: 'La Venise du Nord.', author: 'Surnom de Bruges' },
+      facts: [
+        'Le Beffroi de Bruges mesure 83 mètres : il faut monter 366 marches pour arriver en haut.',
+        'Le centre historique de Bruges est inscrit au patrimoine mondial de l’UNESCO depuis 2000.',
+        'Le carillon du Beffroi compte 47 cloches.',
+      ],
       photos: [
-        { src: 'poze/bruges/1.jpg', caption: 'Légende de la photo 1' },
-        { src: 'poze/bruges/2.jpg', caption: 'Légende de la photo 2' },
-        { src: 'poze/bruges/3.jpg', caption: 'Légende de la photo 3' },
+        { src: 'poze/bruges/fundal.jpg', caption: 'Le Markt illuminé pour Noël' },
+        { src: 'poze/bruges/1.jpg', caption: 'Les chalets du marché d’hiver' },
+        { src: 'poze/bruges/2.jpg', caption: 'Le Beffroi, 83 mètres' },
+        { src: 'poze/bruges/3.jpg', caption: 'Le Palais provincial sur le Markt' },
       ],
       lon: 3.224,
       lat: 51.209,
@@ -308,18 +352,37 @@ export const mapSection = {
       note: 'le plus vieux marché du pays',
       background: 'poze/liege/fundal.jpg',
       intro:
-        "Texte à compléter. Liège, c'est plus de 200 chalets au cœur de la ville, une grande roue, du péket et le cougnou servi avec un bon chocolat chaud.",
+        "Liège, c'est plus de 200 chalets au cœur de la ville, une grande roue, du péket et le cougnou servi avec un bon chocolat chaud.",
       sections: [
-        { title: 'Les traditions', text: 'Texte à compléter.' },
-        { title: 'Les coutumes', text: 'Texte à compléter.' },
-        { title: 'À table', text: 'Texte à compléter.' },
+        {
+          title: 'Les traditions',
+          text: [
+            "Le Village de Noël de Liège existe depuis 1986. C'est le plus ancien et l'un des plus grands marchés de Noël de Belgique. Il s'installe sur la place du Marché et la place Saint-Lambert.",
+            "En Wallonie, la Saint-Nicolas est très importante : le 6 décembre, les enfants reçoivent des jouets, des mandarines et des spéculoos.",
+          ],
+        },
+        {
+          title: 'Les coutumes',
+          text: "On fait un tour de grande roue, on patine sur la piste de glace et on achète une marionnette de Tchantchès, le héros populaire de Liège. Les escaliers de la Montagne de Bueren sont parfois décorés de bougies pour les fêtes.",
+          note: 'Tchantchès, la mascotte de la ville',
+        },
+        {
+          title: 'À table',
+          text: "La gaufre de Liège est ronde et épaisse, avec des perles de sucre caramélisées. On goûte aussi les boulets à la liégeoise, le vin chaud et le péket, l'alcool traditionnel de la région, servi aux adultes.",
+        },
       ],
-      quote: { text: 'Une citation à compléter par l’équipe.', author: 'Auteur' },
-      facts: ['Le saviez-vous n° 1 : à compléter', 'Le saviez-vous n° 2 : à compléter'],
+      quote: { text: 'La Cité ardente.', author: 'Surnom de Liège' },
+      facts: [
+        'Le Village de Noël de Liège accueille environ 1,5 million de visiteurs chaque année.',
+        'La Montagne de Bueren est un escalier de 374 marches en plein centre-ville.',
+        'La gaufre de Liège est née, selon la légende, au XVIIIe siècle.',
+      ],
       photos: [
-        { src: 'poze/liege/1.jpg', caption: 'Légende de la photo 1' },
-        { src: 'poze/liege/2.jpg', caption: 'Légende de la photo 2' },
-        { src: 'poze/liege/3.jpg', caption: 'Légende de la photo 3' },
+        { src: 'poze/liege/fundal.jpg', caption: 'La grande roue du Village de Noël' },
+        { src: 'poze/liege/1.jpg', caption: 'Les chalets sous la neige' },
+        { src: 'poze/liege/2.jpg', caption: 'La patinoire de Liège' },
+        { src: 'poze/liege/3.jpg', caption: 'Les gaufres de Liège' },
+        { src: 'poze/liege/4.jpg', caption: 'Les marionnettes de Tchantchès' },
       ],
       lon: 5.57,
       lat: 50.633,

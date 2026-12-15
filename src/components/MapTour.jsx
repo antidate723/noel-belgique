@@ -60,6 +60,7 @@ export default function MapTour() {
   const pinRefs = useRef({}) // étiquettes HTML placées à la main (jamais agrandies → texte net)
   const portalRef = useRef(null)
   const ringRef = useRef(null)
+  const veilRef = useRef(null) // voile qui passe d'une ville à l'autre
   const cam = useRef(null)
   const busyRef = useRef(false)
   const [open, setOpen] = useState(-1)
@@ -187,25 +188,64 @@ export default function MapTour() {
     busyRef.current = false
   }
 
+  // on recale la page sur la carte (évite un petit décalage au retour)
+  const alignMap = () => {
+    const top = sectionRef.current.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top, behavior: 'auto' })
+  }
+
   const leave = async () => {
     if (busyRef.current) return
     busyRef.current = true
     await portal(1, 0, 0.75)
     setOpen(-1)
     lock(false)
+    alignMap()
     await fly(overview(), 1.3)
     busyRef.current = false
   }
 
+  // voile : 0 = transparent, 1 = couvre tout le chapitre
+  const veil = (from, to, duration) => {
+    const v = veilRef.current
+    if (!v || reduce.current) {
+      if (v) v.style.opacity = to
+      return Promise.resolve()
+    }
+    v.style.pointerEvents = 'auto'
+    return new Promise((resolve) =>
+      animate(from, to, {
+        duration,
+        ease: [0.65, 0, 0.35, 1],
+        onUpdate: (o) => (v.style.opacity = o),
+        onComplete: () => {
+          if (to === 0) v.style.pointerEvents = 'none'
+          resolve()
+        },
+      })
+    )
+  }
+
+  // passage DIRECT d'une ville à l'autre (sans repasser par la carte) :
+  // fondu rapide, on change de ville, le titre de la nouvelle ville s'anime.
   const goTo = async (j) => {
-    if (busyRef.current) return
+    if (busyRef.current || open < 0 || j === open) return
     busyRef.current = true
-    await portal(1, 0, 0.7)
-    setOpen(-1)
-    await fly(deep(j), 2, Math.log(45 / 2.2))
+    await veil(0, 1, 0.4)
     setOpen(j)
-    await portal(0, 1, 0.9)
+    cam.current = deep(j) // la carte est déjà prête derrière, pour « Fermer »
+    render()
+    await wait(60)
+    await veil(1, 0, 0.6)
     busyRef.current = false
+  }
+
+  // après la dernière ville : on ressort et on continue la visite du site
+  const finish = async () => {
+    if (busyRef.current) return
+    await leave()
+    const nextSection = sectionRef.current?.nextElementSibling
+    if (nextSection) nextSection.scrollIntoView({ behavior: reduce.current ? 'auto' : 'smooth', block: 'start' })
   }
 
   // ---------- effets ----------
@@ -227,7 +267,16 @@ export default function MapTour() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape' && open >= 0) leave()
+      if (open < 0) return
+      if (e.key === 'Escape') leave()
+      // flèches ← → (et télécommandes de présentation) : ville précédente / suivante
+      else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        open < n - 1 ? goTo(open + 1) : finish()
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        if (open > 0) goTo(open - 1)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -263,7 +312,9 @@ export default function MapTour() {
     my.set(0)
   }
 
-  const next = open >= 0 ? (open + 1) % n : 0
+  const isLast = open === n - 1
+  const next = open >= 0 && !isLast ? open + 1 : -1
+  const prev = open > 0 ? open - 1 : -1
 
   return (
     <section className={seen ? 'map seen' : 'map'} ref={sectionRef} aria-label={mapSection.title} id="carte">
@@ -369,12 +420,15 @@ export default function MapTour() {
             city={cities[open]}
             index={open}
             n={n}
-            next={cities[next]}
+            next={next >= 0 ? cities[next] : null}
+            prev={prev >= 0 ? cities[prev] : null}
             mobile={mobile}
             onClose={leave}
-            onNext={() => goTo(next)}
+            onNext={() => (next >= 0 ? goTo(next) : finish())}
+            onPrev={() => prev >= 0 && goTo(prev)}
           />
         )}
+        <div className="portal-veil" ref={veilRef} aria-hidden="true" />
       </div>
     </section>
   )

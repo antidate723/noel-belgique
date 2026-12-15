@@ -50,7 +50,7 @@ function Background({ src }) {
   )
 }
 
-export default function CityChapter({ city, index, n, next, mobile, onClose, onNext }) {
+export default function CityChapter({ city, index, n, next, prev, mobile, onClose, onNext, onPrev }) {
   const L = mapSection.labels || {}
   const scroller = useRef(null)
   const sceneRef = useRef(null)
@@ -92,6 +92,30 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
 
   return (
     <div className="ch" ref={scroller} onMouseMove={onMove}>
+      {/* barre du tour : ville précédente · 01/04 · ville suivante (toujours visible) */}
+      {n > 1 && (
+        <nav className="ch-tour" aria-label="Tour des villes" title={L.keys || ''}>
+          <button className="ch-tour-btn" onClick={onPrev} disabled={!prev} aria-label={prev ? `${L.prev || 'Ville précédente'} : ${prev.city}` : L.prev || 'Ville précédente'}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+            {!mobile && prev && <span>{prev.city}</span>}
+          </button>
+          <span className="ch-tour-dots" aria-hidden="true">
+            {Array.from({ length: n }, (_, k) => (
+              <i key={k} className={k === index ? 'on' : k < index ? 'done' : ''} />
+            ))}
+          </span>
+          <button className="ch-tour-btn next" onClick={onNext} aria-label={next ? `${L.next || 'Ville suivante'} : ${next.city}` : L.finish || 'Fin du tour'}>
+            {!mobile && <span>{next ? next.city : L.finish || 'Fin du tour'}</span>}
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+          </button>
+        </nav>
+      )}
       <button className="ch-close" onClick={onClose} aria-label={L.close || 'Fermer'}>
         <span>{L.close || 'Fermer'}</span>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -231,15 +255,15 @@ export default function CityChapter({ city, index, n, next, mobile, onClose, onN
       <footer className="ch-end">
         {n > 1 && (
           <button className="ch-next" onClick={onNext}>
-            <span className="ch-next-label">{L.next || 'Ville suivante'}</span>
+            <span className="ch-next-label">{next ? L.next || 'Ville suivante' : L.finish || 'Fin du tour'}</span>
             <span className="ch-next-city">
-              {next.city}
+              {next ? next.city : L.finishGo || 'Continuer la visite'}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14" />
                 <path d="m13 6 6 6-6 6" />
               </svg>
             </span>
-            <span className="ch-next-trad">{next.tradition}</span>
+            <span className="ch-next-trad">{next ? next.tradition : L.finishSub}</span>
           </button>
         )}
         <button className="ch-back" onClick={onClose}>
