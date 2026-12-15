@@ -76,30 +76,46 @@ export const timeline = [
 
 export const traditionsSection = {
   title: 'Traditions',
-  subtitle: 'Cliquer sur une carte pour la retourner',
+  subtitle: 'Sept traditions belges · cliquer sur une carte pour la retourner',
   hint: 'Retourner',
 }
 
+// title = titlul de pe card, short = rândul mic din față, text = textul de pe spate
 export const traditions = [
   {
-    title: 'Saint-Nicolas',
-    short: 'Le grand saint des enfants',
-    text: "Il arrive à cheval, accompagné de Père Fouettard. Les enfants chantent pour lui et reçoivent des bonbons, des mandarines et des jouets.",
+    title: 'Les marchés de Noël',
+    short: '« Plaisirs d’Hiver » à Bruxelles',
+    text: "En Belgique, les marchés de Noël sont très populaires. Celui de Bruxelles s'appelle « Plaisirs d'Hiver » et propose des décorations, des lumières, des cadeaux et des spécialités traditionnelles.",
   },
   {
-    title: 'Le sapin',
-    short: 'Vert, lumineux, décoré',
-    text: "Le sapin est installé dans le salon et décoré en famille. Sur la Grand-Place de Bruxelles, un immense sapin illumine la place chaque année.",
+    title: 'Les spéculoos',
+    short: 'Cannelle et épices',
+    text: "Les Belges mangent souvent des spéculoos pendant les fêtes. Ce sont des biscuits croustillants à la cannelle et aux épices, parfois en forme de personnages.",
   },
   {
-    title: 'Le cougnou',
-    short: 'Le pain de Noël',
-    text: "Ce pain brioché sucré a la forme d'un bébé emmailloté. Il est servi à Noël avec un bon chocolat chaud, surtout à Liège et dans le Hainaut.",
+    title: 'Les cougnous',
+    short: 'La brioche de Noël',
+    text: "Dans certaines régions de Belgique, on prépare des cougnous, des brioches en forme de petit enfant Jésus. Elles sont souvent consommées pendant la période de Noël.",
   },
   {
-    title: 'La crèche',
-    short: 'Une scène vivante',
-    text: "Beaucoup de villes belges installent une crèche, parfois vivante, avec de vrais animaux. Les enfants viennent y chanter des chants de Noël.",
+    title: 'Les bières de Noël',
+    short: 'Des saveurs épicées',
+    text: "La Belgique est connue pour ses bières spéciales de Noël. Certaines brasseries créent des bières saisonnières avec des saveurs épicées.",
+  },
+  {
+    title: 'Le Père Noël et Saint-Nicolas',
+    short: 'Des cadeaux dès le 6 décembre',
+    text: "En Belgique, les enfants reçoivent aussi des cadeaux le 6 décembre, pour la Saint-Nicolas. Cette fête est très importante, parfois même plus attendue que Noël par les petits enfants.",
+  },
+  {
+    title: 'Les crèches de Noël',
+    short: 'Parfois grandeur nature',
+    text: "Dans plusieurs villes et villages, on installe des crèches représentant la naissance de Jésus. Certaines sont accompagnées de personnages grandeur nature.",
+  },
+  {
+    title: 'Les illuminations de Bruxelles',
+    short: 'La Grand-Place en lumière',
+    text: "Pendant Noël, les rues et les grandes places de Bruxelles sont décorées avec des illuminations spectaculaires. La Grand-Place devient particulièrement impressionnante.",
   },
 ]
 
@@ -148,7 +164,7 @@ export const giftSection = {
   button: 'Afficher',
   buttonOpen: 'Masquer',
   revealed:
-    "La Belgique a trois langues officielles : le français, le néerlandais et l'allemand. Joyeux Noël, Vrolijk Kerstfeest, Frohe Weihnachten.",
+    "En Belgique, les traditions de Noël changent selon les régions et les communautés linguistiques. On retrouve donc des différences entre la Wallonie, la Flandre et Bruxelles.",
 }
 
 export const footer = {
